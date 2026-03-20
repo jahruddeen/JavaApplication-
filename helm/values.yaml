@@ -1,0 +1,13 @@
+replicaCount: 1
+
+image:
+  repository: java-app
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: LoadBalancer
+  port: 80
+
+app:
+  name: java-app

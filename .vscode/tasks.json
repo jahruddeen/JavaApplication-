@@ -1,0 +1,39 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build Docker Image",
+			"type": "shell",
+			"command": "docker",
+			"args": [
+				"build",
+				"-t",
+				"java-app",
+				"."
+			],
+			"group": "build"
+		},
+		{
+			"label": "Deploy with Helm",
+			"type": "shell",
+			"command": "helm",
+			"args": [
+				"install",
+				"java-app",
+				"./helm"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Deploy with kubectl",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"apply",
+				"-f",
+				"k8s/"
+			],
+			"group": "build"
+		}
+	]
+}

@@ -1,0 +1,42 @@
+# Azure Pipelines YAML for Kubernetes deployment
+
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  imageName: 'java-app:$(Build.BuildId)'
+  dockerRegistryServiceConnection: 'your-docker-registry-connection'  # Replace with your service connection name
+  kubernetesServiceConnection: 'your-k8s-connection'  # Replace with your Kubernetes service connection
+
+steps:
+- task: Maven@3
+  inputs:
+    mavenPomFile: 'pom.xml'
+    goals: 'clean compile'
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '1.11'
+
+- task: Docker@2
+  displayName: 'Build and push Docker image'
+  inputs:
+    command: 'buildAndPush'
+    repository: 'java-app'
+    dockerfile: 'Dockerfile'
+    containerRegistry: $(dockerRegistryServiceConnection)
+    tags: |
+      $(Build.BuildId)
+      latest
+
+- task: KubernetesManifest@0
+  displayName: 'Deploy to Kubernetes'
+  inputs:
+    action: 'deploy'
+    kubernetesServiceConnection: $(kubernetesServiceConnection)
+    manifests: |
+      k8s/deployment.yaml
+      k8s/service.yaml
+    containers: |
+      $(dockerRegistryServiceConnection).azurecr.io/java-app:$(Build.BuildId)
